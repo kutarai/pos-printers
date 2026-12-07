@@ -61,11 +61,13 @@ data class FiscalSection(
     val replacesItems: Boolean = false
 )
 
-/** What goes to the printer: lines, a QR code, then more lines. */
+/** What goes to the printer: a logo, lines, a QR code, then more lines. */
 data class ReceiptDocument(
     val lines: List<String>,
     val qrCode: String? = null,
-    val linesAfterQr: List<String> = emptyList()
+    val linesAfterQr: List<String> = emptyList(),
+    /** Printed centred above everything else; see [LogoImages] to make one from an image. */
+    val logo: MonoImage? = null,
 )
 
 /**

@@ -49,6 +49,8 @@ object EscPos {
         out += ESC
         out += '@'.code.toByte()
 
+        document.logo?.let { logo(out, it, printableDots(paperColumns)) }
+
         for (line in document.lines) {
             out += ascii(line)
             out += '\n'.code.toByte()
@@ -95,6 +97,27 @@ object EscPos {
         }
         put(out, ESC_INT, 'J'.code, QR_QUIET_DOTS)
         raster(out, qrRows(matrix, printable), printable / 8)
+        put(out, ESC_INT, 'J'.code, QR_QUIET_DOTS)
+    }
+
+    /**
+     * The logo as a picture, centred on the head, with a short feed under it. A logo wider than
+     * the head is cut at the right rather than refused: callers size it with [LogoImages].
+     */
+    private fun logo(out: ArrayList<Byte>, image: MonoImage, printable: Int) {
+        val side = minOf(image.widthDots, printable)
+        val left = (printable - side) / 2
+        val rows = (0 until image.heightDots).map { y ->
+            val row = ByteArray(printable / 8)
+            for (x in 0 until side) {
+                if (image.isBlack(x, y)) {
+                    val dot = left + x
+                    row[dot / 8] = (row[dot / 8].toInt() or (0x80 shr (dot % 8))).toByte()
+                }
+            }
+            row
+        }
+        raster(out, rows, printable / 8)
         put(out, ESC_INT, 'J'.code, QR_QUIET_DOTS)
     }
 
